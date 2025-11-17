@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Samhällsekonomi Quiz</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background-color: #f4f4f4;
+      color: #333;
+    }
+    h1 {
+      text-align: center;
+    }
+    .quiz-container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    .question {
+      margin-bottom: 15px;
+    }
+    .answers {
+      list-style: none;
+      padding: 0;
+    }
+    .answers li {
+      margin-bottom: 10px;
+    }
+    button {
+      padding: 10px 15px;
+      font-size: 16px;
+      border: none;
+      border-radius: 5px;
+      background-color: #007bff;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    #result {
+      margin-top: 20px;
+      font-weight: bold;
+      text-align: center;
+    }
+    @media (max-width: 600px) {
+      body {
+        padding: 10px;
+      }
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>Samhällsekonomi Quiz</h1>
+  <div class="quiz-container" id="quiz"></div>
+  <div id="result"></div>
+
+  <script>
+    const quizData = [
+      { question: "Vad handlar samhällsekonomi om?", options: ["Hur ett land använder sina resurser på ett klokt sätt", "Hur man tjänar mest pengar privat", "Hur företag tävlar på marknaden", "Hur klimatförändringar sker"], answer: 0 },
+      { question: "Vad är en marknad?", options: ["En plats där köpare och säljare möts och pris bestäms", "Ett företag som producerar mat", "Staten som styr alla priser", "En typ av valuta"], answer: 0 },
+      { question: "Vad styr ekonomin i en marknadsekonomi?", options: ["Utbud och efterfrågan", "Staten", "Vädret", "Internationella avtal"], answer: 0 },
+      { question: "Vad styr ekonomin i en planekonomi?", options: ["Staten bestämmer vad som produceras och priser", "Utbud och efterfrågan", "Privata företag fritt", "Klimatet"], answer: 0 },
+      { question: "Vilka är för- och nackdelar med en marknadsekonomi?", options: ["Hög kvalitet och lägre pris men kan skapa skillnader", "All produktion styrs effektivt av staten", "Alla tjänar lika mycket alltid", "Inga varor produceras"], answer: 0 },
+      { question: "Vad händer under en högkonjunktur?", options: ["Låg arbetslöshet, hög efterfrågan och hög produktion", "Hög arbetslöshet och låg produktion", "Priserna faller snabbt", "Inga företag startar"], answer: 0 },
+      { question: "Varför går högkonjunktur över i lågkonjunktur?", options: ["Efterfrågan överstiger utbud → priser stiger → konsumtionen minskar", "Staten stoppar alla företag", "Hushållen slutar arbeta", "Bankerna tar all sparpengar"], answer: 0 },
+      { question: "Vad händer under en lågkonjunktur?", options: ["Hög arbetslöshet, låg produktion och minskad köpkraft", "Hög produktion och låg arbetslöshet", "Alla priser sjunker automatiskt till noll", "Fler företag startar än någonsin"], answer: 0 },
+      { question: "Hur kan ekonomin stimuleras under lågkonjunktur?", options: ["Sänka räntor, starta projekt, sänka skatter och höja bidrag", "Höja räntor och skatter", "Minska produktionen", "Låta ekonomin sköta sig själv"], answer: 0 },
+      { question: "Hur bromsas ekonomin under högkonjunktur?", options: ["Höja räntor och skatter, minska bidrag", "Sänka räntor och skatter", "Öka produktionen", "Starta fler företag"], answer: 0 },
+      { question: "Varför stiger inflationen under högkonjunktur?", options: ["Efterfrågan blir högre än utbudet → priser stiger", "Staten bestämmer priserna", "Alla slutar spara", "Valutan försvinner"], answer: 0 },
+      { question: "Varför kan oljepriset påverka inflationen?", options: ["Olja påverkar transport och produktion → priserna på varor stiger", "Alla människor köper olja direkt", "Olja har ingen effekt på priser", "Olja påverkar bara bensinpriset"], answer: 0 },
+      { question: "Hur kan klimatet påverka priset på en vara?", options: ["Sämre skörd → mindre utbud → högre pris", "Klimatet påverkar inte priser", "Klimatet bestämmer hur mycket folk vill handla", "Alla varor blir billigare"], answer: 0 },
+      { question: "Hur kan en kris såsom krig påverka priset på varor?", options: ["Minskat utbud av viktiga råvaror → priser stiger globalt", "Krig har inga ekonomiska effekter", "Alla varor blir gratis", "Priserna sjunker automatiskt"], answer: 0 },
+      { question: "Hur rör sig pengar i samhället (ekonomiska kretsloppet)?", options: ["Hushåll arbetar → får lön → köper varor → företag producerar → staten tar skatt → tjänster tillbaka", "Pengar försvinner efter att man handlar", "Företag behåller all lön", "Staten betalar bara ränta"], answer: 0 }
+    ];
+
+    const quizContainer = document.getElementById('quiz');
+    const resultContainer = document.getElementById('result');
+    let currentQuestion = 0;
+    let score = 0;
+
+    function shuffleArray(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function showQuestion() {
+      const q = quizData[currentQuestion];
+      // Skapa en kopia av alternativen med index
+      const optionsWithIndex = q.options.map((opt, i) => ({ text: opt, index: i }));
+      shuffleArray(optionsWithIndex); // Slumpa ordningen
+
+      quizContainer.innerHTML = `
+        <div class="question"><strong>Fråga ${currentQuestion + 1}:</strong> ${q.question}</div>
+        <ul class="answers">
+          ${optionsWithIndex.map(opt => `<li><button onclick="selectAnswer(${opt.index})">${opt.text}</button></li>`).join('')}
+        </ul>
+      `;
+    }
+
+    function selectAnswer(i) {
+      if (i === quizData[currentQuestion].answer) score++;
+      currentQuestion++;
+      if (currentQuestion < quizData.length) {
+        showQuestion();
+      } else {
+        quizContainer.innerHTML = '';
+        resultContainer.innerHTML = `Du fick ${score} av ${quizData.length} rätt!`;
+      }
+    }
+
+    showQuestion();
+  </script>
+</body>
+</html>
